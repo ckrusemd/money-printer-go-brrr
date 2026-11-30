@@ -26,7 +26,7 @@ def validate(directory):
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(base + "/index.html")
             frames = page.locator("iframe[srcdoc]")
-            assert frames.count() == 3, "Expected DT, Plotly and visNetwork frames"
+            assert frames.count() == 5, "Expected DT, market chart, network and two mortgage charts"
             table = frames.nth(0).content_frame
             table.locator("table.dataTable").wait_for()
             search = table.locator('input[type="search"]')
@@ -57,6 +57,36 @@ def validate(directory):
             assert before != after, "Plotly zoom did not change the axis range"
             graph = frames.nth(2).content_frame
             graph.locator("canvas").wait_for()
+            for i in (3, 4):
+                frames.nth(i).scroll_into_view_if_needed()
+                mortgage = frames.nth(i).content_frame
+                widget = mortgage.locator(".js-plotly-plot")
+                mortgage.locator(".main-svg").first.wait_for()
+                assert widget.evaluate("el => el.data.length") == 8
+                before = widget.evaluate("el => el._fullLayout.xaxis.range.slice()")
+                mortgage.locator(".rangeselector").get_by_text("1 år", exact=True).click()
+                assert before != widget.evaluate("el => el._fullLayout.xaxis.range.slice()")
+                legend = mortgage.locator(".legend .traces").first
+                legend.click()
+                page.wait_for_timeout(400)  # Plotly distinguishes single and double clicks.
+                assert widget.evaluate("el => el.data[0].visible") == "legendonly"
+                legend.click()
+                page.wait_for_timeout(400)
+                assert widget.evaluate("el => el.data[0].visible") is True
+            # A bottom-anchored legend can hide beneath the range slider. Check
+            # the actual SVG positions at desktop and narrow phone widths.
+            for width in (1280, 390):
+                page.set_viewport_size({"width": width, "height": 900})
+                page.wait_for_timeout(400)
+                for i in (3, 4):
+                    frames.nth(i).scroll_into_view_if_needed()
+                    widget = frames.nth(i).content_frame.locator(".js-plotly-plot")
+                    assert widget.evaluate("""el => {
+                        const legend = el.querySelector('.legend').getBoundingClientRect();
+                        const slider = el.querySelector('.rangeslider-container').getBoundingClientRect();
+                        return legend.top >= slider.bottom && legend.bottom <= innerHeight + 1 &&
+                               el._fullLayout.yaxis._length > 150;
+                    }"""), "Mortgage legend overlaps controls or leaves the frame"
             # Frame documents must carry the theme themselves, including on Pages.
             for frame in (table, plot, graph):
                 assert frame.locator("body").evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(11, 16, 32)"
@@ -66,7 +96,7 @@ def validate(directory):
     finally:
         server.shutdown()
         server.server_close()
-    print("Browser acceptance passed: DT filtering, Plotly zoom and network canvas")
+    print("Browser acceptance passed: DT filtering, Plotly zoom, network canvas and mortgage controls at two widths")
 
 
 if __name__ == "__main__":

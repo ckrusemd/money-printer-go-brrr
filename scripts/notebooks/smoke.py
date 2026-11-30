@@ -41,14 +41,26 @@ stopifnot(length(date_plot) == 1L)
 eval(date_plot[[1L]])
 plotly::layout(research_date_plot(draw_market_snapshot("FIXTURE", "USD", "Offline market snapshot")),
   xaxis = list(rangeselector = list(buttons = list(list(step = "all", label = "All")))))'''),
-                    nbformat.v4.new_code_cell('visNetwork::visNetwork(data.frame(id=1:2), data.frame(from=1, to=2))')]
+                    nbformat.v4.new_code_cell('visNetwork::visNetwork(data.frame(id=1:2), data.frame(from=1, to=2))'),
+                    nbformat.v4.new_code_cell('''source("scripts/analysis/danish_mortgage_bonds.R")
+fixture <- jsonlite::fromJSON("tests/fixtures/danish_mortgage_bonds.json")
+bonds <- mortgage_select(fixture$catalogue)
+histories <- lapply(seq_len(nrow(bonds)), function(i) {
+  x <- mortgage_parse_history(fixture$histories[[bonds$instrument[i]]],
+    as.Date("2021-11-26"), as.Date(fixture$retrieved_on))
+  x$isin <- bonds$isin[i]; x
+})
+smoke_bonds <- list(instruments=bonds, history=do.call(rbind, histories),
+                    as_of=as.Date(fixture$retrieved_on))'''),
+                    nbformat.v4.new_code_cell('mortgage_bond_chart(smoke_bonds, "price")'),
+                    nbformat.v4.new_code_cell('mortgage_bond_chart(smoke_bonds, "duration")')]
         source = stage / "source.ipynb"
         nbformat.write(nb, source)
         executed = execute(source, stage / "index.ipynb", ROOT, capture=False)
         mime = [output.get("data", {}) for c in executed.cells if c.cell_type == "code" for output in c.outputs]
         assert any("image/png" in item for item in mime), "R plots did not produce images"
         html = "\n".join(item.get("text/html", "") for item in mime)
-        assert html.count("srcdoc=") >= 3, "Missing self-contained interactive widgets"
+        assert html.count("srcdoc=") >= 5, "Missing self-contained interactive widgets"
         # Offline CI mounts the image read-only. Quarto still needs a writable
         # cache even when rendering already-executed notebook outputs.
         subprocess.run(["quarto", "render", "index.ipynb", "--no-execute", "--to", "html"],

@@ -16,6 +16,7 @@ provides the charts and tables. Source notebooks retain no execution outputs.
 | Labour | US PAYEMS counts payroll jobs; CE16OV counts employed people; UNRATE/CIVPART/ICSA measure different labour-market concepts. Danish LBESK103 covers employees under DB25, with history from 2018; AKU100K/AKU101K are quarterly labour-force-survey levels/rates. Country populations, ages and coverage differ. |
 | Equities | Yahoo daily completed closes: S&P 500, Nasdaq Composite, Dow, Russell 2000, OMX C25, Euro Stoxx 50 and Nikkei 225. ACWI is an ETF price proxy for global equities. Price growth excludes dividends and investment costs. |
 | Rates | FRED Treasury maturities 1m–30y, effective fed funds, TIPS real yield, breakeven compensation and mortgage rates. ECB AAA euro-area spot yields and Finans Danmark weekly mortgage-bond yields describe different instruments; the latter do not form a sovereign yield curve. |
+| Danish mortgage bonds | Nasdaq CPH catalogue and individual ISIN histories: eight selected fixed-coupon DKK bonds from five mortgage issuers. Nominal coupon is separate from reported yield. Daily `priceAPA` consolidated reference prices are quoted per 100 nominal, with their own observation dates and calendar-day age. `duration` is shown under its source label in years; the API does not distinguish Macaulay from modified duration. It is not presented as option-adjusted duration. |
 | Crypto | Yahoo BTC-USD, ETH-USD and SOL-USD completed daily closes. Native calendar-day histories retain weekends and actual inception dates. Gold is a futures-price reference, not spot gold or a total-return investment. |
 | Valuation | OECD housing price/income and price/rent indices. Yale Shiller CAPE is optional: an unavailable source produces an explicit placeholder, not an invented estimate. Dimensionless ratios are not deflated twice. |
 
@@ -28,6 +29,23 @@ Finans Danmark downloads use its own anonymous export forms and retain PC-Axis
 codes, metadata and raw public responses. `dstcollect` preserves StatBank source
 categories and explicit, versioned analytical mappings; it does not equate
 incompatible categories or silently splice historical classifications.
+
+`scripts/analysis/danish_mortgage_bonds.R` retrieves all catalogue pages and
+validates the fixed watchlist against ISIN, issuer, currency and coupon. Each
+build records fresh responses through `book_fetch`; missing required histories
+stop publication. Up to five years of each ISIN's available history are retained,
+without changing constituents inside a historical series. Reference prices never
+fall back to last sale, loan-disbursement quotes or the carried yield-calculation
+price (`ycp`). Missing prices/durations stay missing. A reference price older than
+seven calendar days is explicitly flagged; the exact age is always displayed.
+Reported duration dates may be newer than price dates because Nasdaq can carry
+calculations forward. The yield in the table belongs to the reference-price date.
+Neither chart is a total-return series. The selected universe is illustrative,
+not comprehensive, liquidity-ranked or an investment recommendation.
+
+Primary references: [Nasdaq mortgage-bond market](https://www.nasdaq.com/european-market-activity/mortgage-bonds),
+[Nasdaq calculation guidelines, sections 2 and 5](https://www.nasdaq.com/docs/guidelines-for-yield-calculation-january-2016.pdf),
+and [Nykredit bond data](https://www.nykredit.com/investor-relations/bond-issuance/bond-data/).
 
 ## Historical transformations
 
