@@ -138,10 +138,11 @@ mortgage_bond_chart <- function(data, metric = c("price", "duration")) {
       hovertemplate = paste0("%{x|%d-%m-%Y}<br>", label, ": %{y:.3f}<extra>%{fullData.name}</extra>"))
   }
   plotly::layout(p, title = label, yaxis = list(title = label),
-    xaxis = list(type = "date", title = "Observationsdato", rangeslider = list(visible = TRUE),
+    xaxis = list(type = "date", title = "Observationsdato", rangeslider = list(visible = TRUE, thickness = .1),
       rangeselector = list(buttons = list(
         list(count = 1, label = "1 år", step = "year", stepmode = "backward"),
         list(count = 3, label = "3 år", step = "year", stepmode = "backward"),
         list(label = "Alle", step = "all")))),
-    legend = list(orientation = "h", x = 0, y = -0.4), margin = list(b = 180))
+    legend = list(orientation = "h", x = 0, y = -.55, yanchor = "top", font = list(size = 10)),
+    margin = list(b = 220))
 }
