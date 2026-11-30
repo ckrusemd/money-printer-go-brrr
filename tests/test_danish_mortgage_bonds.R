@@ -47,8 +47,14 @@ for (metric in c("price", "duration")) {
   stopifnot(length(p$x$data) == 8L, p$x$layout$xaxis$type == "date")
   for (i in seq_len(8L)) {
     h <- data$history[data$history$isin == bonds$isin[i], ]
-    stopifnot(identical(as.character(p$x$data[[i]]$x), as.character(h$date)),
-              isTRUE(all.equal(as.numeric(p$x$data[[i]]$y), h[[metric]], check.attributes = FALSE)),
+    # Plotly compresses runs of missing pairs to one NA separator and removes
+    # leading/trailing missing pairs. Assert all observed date/value pairs and
+    # every internal break, rather than requiring its internal storage shape.
+    y <- as.numeric(p$x$data[[i]]$y)
+    observed <- is.finite(h[[metric]]); plotted <- is.finite(y)
+    stopifnot(identical(as.character(p$x$data[[i]]$x[plotted]), as.character(h$date[observed])),
+              isTRUE(all.equal(y[plotted], h[[metric]][observed], check.attributes = FALSE)),
+              sum(!plotted) == sum(diff(which(observed)) > 1L),
               identical(p$x$data[[i]]$connectgaps, FALSE))
   }
 }
