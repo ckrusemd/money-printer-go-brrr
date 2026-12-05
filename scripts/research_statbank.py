@@ -38,7 +38,7 @@ class Forms(HTMLParser):
             self.select = None
 
 
-def download(table, selection):
+def download(table, selection, *, timeout=60, allow_missing_area=False):
     if not re.fullmatch(r"[A-Z0-9]+", table):
         raise ValueError("Invalid public table identifier")
     base = "https://rkr.statistikbank.dk/statbank5a/SelectVarVal/"
@@ -53,7 +53,7 @@ def download(table, selection):
     def read(url, fields=None):
         request = urllib.request.Request(url, data=None if fields is None else
             urllib.parse.urlencode(fields, encoding="windows-1252").encode())
-        with opener.open(request, timeout=60) as response:
+        with opener.open(request, timeout=timeout) as response:
             raw, location = response.read(), response.url
         forms = Forms()
         forms.feed(raw.decode("windows-1252"))
@@ -68,10 +68,14 @@ def download(table, selection):
         chosen = selection.get(name, options)
         if isinstance(chosen, str):
             chosen = [chosen]
+        if allow_missing_area and name == "var1":
+            chosen = [code for code in chosen if code in options]
         if not chosen or not set(chosen).issubset(options):
             raise ValueError("Unknown category selection: " + name)
         fields.extend((name, value) for value in chosen)
     _, url, forms = read(resolve(url, form["action"]), fields)
+    if "ready" not in forms:
+        raise ValueError(f"{table} did not return an export form for this selection")
     form = forms["ready"]
     raw, _, _ = read(resolve(url, form["action"]), form["fields"] + [("fileformatid", "1"), ("run.x", "1"), ("run.y", "1")])
     if b"DATA=" not in raw:
@@ -84,5 +88,8 @@ if __name__ == "__main__":
     parser.add_argument("table")
     parser.add_argument("selection", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--timeout", type=int, default=60)
+    parser.add_argument("--allow-missing-area", action="store_true")
     args = parser.parse_args()
-    args.output.write_bytes(download(args.table, json.loads(args.selection.read_text())))
+    args.output.write_bytes(download(args.table, json.loads(args.selection.read_text()),
+                                     timeout=args.timeout, allow_missing_area=args.allow_missing_area))
