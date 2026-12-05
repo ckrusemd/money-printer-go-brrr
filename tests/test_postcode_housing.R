@@ -1,0 +1,44 @@
+source("scripts/analysis/postcode_housing.R")
+d <- seq(as.Date("2000-01-01"),by="quarter",length.out=100)
+d <- research_period_end(d,"quarterly")
+x <- data.frame(date=d,nominal=10000*exp(.03*as.numeric(d-min(d))/365.25))
+f <- housing_fit(x)
+stopifnot(abs(f$summary$annual_growth-100*expm1(.03))<1e-8,
+  f$summary$n==100,abs(f$summary$endpoint_cagr-100*expm1(.03))<1e-8)
+x$nominal[c(3,8,12)] <- NA_real_
+f <- housing_fit(x)
+stopifnot(f$summary$n==97,sum(is.na(f$fitted$observed))==3,
+  abs(f$summary$annual_growth-100*expm1(.03))<1e-8)
+stopifnot(housing_fit(x[1:19,])$summary$status=="Insufficient history")
+x$nominal[1:30]<-NA_real_
+stopifnot(housing_fit(x,ranked=TRUE)$summary$status=="Insufficient history")
+x$real<-x$nominal/exp(.01*as.numeric(d-min(d))/365.25)
+stopifnot(abs(housing_fit(x,"real")$summary$annual_growth-100*expm1(.02))<1e-8)
+m <- read.csv("scripts/config/housing_postcodes.csv",colClasses="character")
+stopifnot(all(c("Copenhagen","North Zealand","Aarhus","Aalborg","Odense")%in%m$region),
+  !anyDuplicated(paste(m$postcode,m$region)),all(c("1000","1500","1800","3000","8000","9000","5000")%in%m$postcode))
+cat("Postcode trend fixtures passed\n")
+fake <- data.frame(postnumre=c("1000-1499 Kbh.K.","1000-1499 Kbh.K."),
+ ejendomskategori="Ejerlejlighed",tid=c("2020K1","2020K2"),check.names=FALSE)
+fake[["priser på realiserede handler"]]<-"Realiseret handelspris";fake$values<-c(12345,NA)
+z<-housing_px(fake,"priser på realiserede handler","nominal")
+stopifnot(z$postcode[1]=="1000",z$date[1]==as.Date("2020-03-31"),is.na(z$nominal[2]))
+original_rkr <- research_rkr; sizes <- integer()
+research_rkr <- function(table,selection) {
+ sizes <<- c(sizes,length(selection$var1))
+ list(data=data.frame(code=selection$var1),metadata=list(source=table))
+}
+combined <- housing_download("BM011",list(var1=as.character(1:32),var2="1",var3="REAL"))
+stopifnot(identical(sizes,c(15L,15L,2L)),nrow(combined$data)==32L)
+research_rkr <- original_rkr
+if(requireNamespace("sandwich",quietly=TRUE)) {
+ set.seed(17)
+ z<-data.frame(date=d,nominal=10000*exp(.03*as.numeric(d-min(d))/365.25+stats::rnorm(length(d),sd=.06)))
+ fit<-housing_fit(z)
+ model<-lm(log(nominal)~I(as.numeric(date-min(date))/365.25),data=z)
+ se<-sqrt(sandwich::NeweyWest(model,lag=floor(4*(nrow(z)/100)^(2/9)),prewhite=FALSE,adjust=TRUE)[2,2])
+ expected<-100*expm1(coef(model)[2]+qnorm(.975)*se)
+ stopifnot(abs(fit$summary$upper-expected)<1e-8)
+}
+x$nominal[40]<-0
+stopifnot(is.na(housing_fit(x)$fitted$observed[40]))

@@ -1,0 +1,154 @@
+postcode,region,municipalities,cross_boundary,mapping_source
+1000,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+1500,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+1800,Copenhagen,147,false,DST POSTNR2 metadata 2026-12-05
+2000,Copenhagen,101;147,false,DST POSTNR2 metadata 2026-12-05
+2100,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+2150,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+2200,Copenhagen,101;147,false,DST POSTNR2 metadata 2026-12-05
+2300,Copenhagen,101;185,false,DST POSTNR2 metadata 2026-12-05
+2400,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+2450,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+2500,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+2600,Copenhagen,161;165,false,DST POSTNR2 metadata 2026-12-05
+2605,Copenhagen,153;161,false,DST POSTNR2 metadata 2026-12-05
+2610,Copenhagen,101;167;175,false,DST POSTNR2 metadata 2026-12-05
+2620,Copenhagen,165,false,DST POSTNR2 metadata 2026-12-05
+2625,Copenhagen,187,false,DST POSTNR2 metadata 2026-12-05
+2630,Copenhagen,169,false,DST POSTNR2 metadata 2026-12-05
+2635,Copenhagen,183,false,DST POSTNR2 metadata 2026-12-05
+2640,Copenhagen,169;183;253;265,true,DST POSTNR2 metadata 2026-12-05
+2650,Copenhagen,153;167,false,DST POSTNR2 metadata 2026-12-05
+2660,Copenhagen,153;167,false,DST POSTNR2 metadata 2026-12-05
+2665,Copenhagen,187,false,DST POSTNR2 metadata 2026-12-05
+2700,Copenhagen,101,false,DST POSTNR2 metadata 2026-12-05
+2720,Copenhagen,101;147,false,DST POSTNR2 metadata 2026-12-05
+2730,Copenhagen,151;159;163,false,DST POSTNR2 metadata 2026-12-05
+2740,Copenhagen,151;163,false,DST POSTNR2 metadata 2026-12-05
+2750,Copenhagen,151;165;240,true,DST POSTNR2 metadata 2026-12-05
+2750,North Zealand,151;165;240,true,DST POSTNR2 metadata 2026-12-05
+2760,Copenhagen,151,false,DST POSTNR2 metadata 2026-12-05
+2765,North Zealand,240,false,DST POSTNR2 metadata 2026-12-05
+2770,Copenhagen,101;185,false,DST POSTNR2 metadata 2026-12-05
+2791,Copenhagen,155;185,false,DST POSTNR2 metadata 2026-12-05
+2800,Copenhagen,157;159;173;230,true,DST POSTNR2 metadata 2026-12-05
+2800,North Zealand,157;159;173;230,true,DST POSTNR2 metadata 2026-12-05
+2820,Copenhagen,157;159,false,DST POSTNR2 metadata 2026-12-05
+2830,Copenhagen,173;230,true,DST POSTNR2 metadata 2026-12-05
+2830,North Zealand,173;230,true,DST POSTNR2 metadata 2026-12-05
+2840,Copenhagen,173;230,true,DST POSTNR2 metadata 2026-12-05
+2840,North Zealand,173;230,true,DST POSTNR2 metadata 2026-12-05
+2850,North Zealand,230,false,DST POSTNR2 metadata 2026-12-05
+2860,Copenhagen,101;159,false,DST POSTNR2 metadata 2026-12-05
+2870,Copenhagen,157,false,DST POSTNR2 metadata 2026-12-05
+2880,Copenhagen,159;163;190,true,DST POSTNR2 metadata 2026-12-05
+2880,North Zealand,159;163;190,true,DST POSTNR2 metadata 2026-12-05
+2900,Copenhagen,101;157,false,DST POSTNR2 metadata 2026-12-05
+2920,Copenhagen,157,false,DST POSTNR2 metadata 2026-12-05
+2930,Copenhagen,157;173,false,DST POSTNR2 metadata 2026-12-05
+2942,North Zealand,230,false,DST POSTNR2 metadata 2026-12-05
+2950,North Zealand,223;230,false,DST POSTNR2 metadata 2026-12-05
+2960,North Zealand,223,false,DST POSTNR2 metadata 2026-12-05
+2970,North Zealand,210;223;230,false,DST POSTNR2 metadata 2026-12-05
+2980,North Zealand,210;223,false,DST POSTNR2 metadata 2026-12-05
+2990,North Zealand,210,false,DST POSTNR2 metadata 2026-12-05
+3000,North Zealand,217,false,DST POSTNR2 metadata 2026-12-05
+3050,North Zealand,210;217,false,DST POSTNR2 metadata 2026-12-05
+3060,North Zealand,210;217,false,DST POSTNR2 metadata 2026-12-05
+3070,North Zealand,217,false,DST POSTNR2 metadata 2026-12-05
+3080,North Zealand,217,false,DST POSTNR2 metadata 2026-12-05
+3100,North Zealand,217;270,false,DST POSTNR2 metadata 2026-12-05
+3120,North Zealand,270,false,DST POSTNR2 metadata 2026-12-05
+3140,North Zealand,217,false,DST POSTNR2 metadata 2026-12-05
+3150,North Zealand,217,false,DST POSTNR2 metadata 2026-12-05
+3200,North Zealand,219;270,false,DST POSTNR2 metadata 2026-12-05
+3210,North Zealand,270,false,DST POSTNR2 metadata 2026-12-05
+3220,North Zealand,270,false,DST POSTNR2 metadata 2026-12-05
+3230,North Zealand,217;219;270,false,DST POSTNR2 metadata 2026-12-05
+3250,North Zealand,270,false,DST POSTNR2 metadata 2026-12-05
+3300,North Zealand,260;270,false,DST POSTNR2 metadata 2026-12-05
+3310,North Zealand,219;260,false,DST POSTNR2 metadata 2026-12-05
+3320,North Zealand,219;260,false,DST POSTNR2 metadata 2026-12-05
+3330,North Zealand,219,false,DST POSTNR2 metadata 2026-12-05
+3360,North Zealand,260,false,DST POSTNR2 metadata 2026-12-05
+3370,North Zealand,260,false,DST POSTNR2 metadata 2026-12-05
+3390,North Zealand,260,false,DST POSTNR2 metadata 2026-12-05
+3400,North Zealand,201;210;219,false,DST POSTNR2 metadata 2026-12-05
+3450,North Zealand,201;210;219,false,DST POSTNR2 metadata 2026-12-05
+3460,North Zealand,190;201;230,false,DST POSTNR2 metadata 2026-12-05
+3480,North Zealand,210;217;219,false,DST POSTNR2 metadata 2026-12-05
+3490,North Zealand,210;217,false,DST POSTNR2 metadata 2026-12-05
+3500,Copenhagen,151;159;173;190;240,true,DST POSTNR2 metadata 2026-12-05
+3500,North Zealand,151;159;173;190;240,true,DST POSTNR2 metadata 2026-12-05
+3520,North Zealand,190;201;240,false,DST POSTNR2 metadata 2026-12-05
+3540,North Zealand,190;201;219;240,false,DST POSTNR2 metadata 2026-12-05
+3550,North Zealand,201;219;240;250,false,DST POSTNR2 metadata 2026-12-05
+3600,North Zealand,219;250;260,false,DST POSTNR2 metadata 2026-12-05
+3630,North Zealand,250,false,DST POSTNR2 metadata 2026-12-05
+3650,North Zealand,240;250,false,DST POSTNR2 metadata 2026-12-05
+3660,North Zealand,240,false,DST POSTNR2 metadata 2026-12-05
+3670,North Zealand,240;265,true,DST POSTNR2 metadata 2026-12-05
+4000,Copenhagen,169;253;259;265;350,true,DST POSTNR2 metadata 2026-12-05
+4050,North Zealand,250,false,DST POSTNR2 metadata 2026-12-05
+5000,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5200,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5210,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5220,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5230,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5240,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5250,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5260,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5270,Odense,461;480,true,DST POSTNR2 metadata 2026-12-05
+5320,Odense,461,false,DST POSTNR2 metadata 2026-12-05
+5330,Odense,440;461,true,DST POSTNR2 metadata 2026-12-05
+5491,Odense,461;480,true,DST POSTNR2 metadata 2026-12-05
+5492,Odense,420;461;480,true,DST POSTNR2 metadata 2026-12-05
+8000,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8200,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8210,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8220,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8230,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8240,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8250,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8260,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8270,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8300,Aarhus,615;727;751,true,DST POSTNR2 metadata 2026-12-05
+8310,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8320,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8330,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8340,Aarhus,727;751,true,DST POSTNR2 metadata 2026-12-05
+8355,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8361,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8362,Aarhus,746;751,true,DST POSTNR2 metadata 2026-12-05
+8380,Aarhus,710;751,true,DST POSTNR2 metadata 2026-12-05
+8381,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8382,Aarhus,710;751,true,DST POSTNR2 metadata 2026-12-05
+8462,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8464,Aarhus,710;746;751,true,DST POSTNR2 metadata 2026-12-05
+8471,Aarhus,710;746;751,true,DST POSTNR2 metadata 2026-12-05
+8520,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8530,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8541,Aarhus,751,false,DST POSTNR2 metadata 2026-12-05
+8543,Aarhus,706;751,true,DST POSTNR2 metadata 2026-12-05
+8660,Aarhus,615;727;746;751,true,DST POSTNR2 metadata 2026-12-05
+9000,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9200,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9210,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9220,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9230,Aalborg,840;851,true,DST POSTNR2 metadata 2026-12-05
+9240,Aalborg,820;840;851,true,DST POSTNR2 metadata 2026-12-05
+9260,Aalborg,840;851,true,DST POSTNR2 metadata 2026-12-05
+9270,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9280,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9293,Aalborg,840;851,true,DST POSTNR2 metadata 2026-12-05
+9310,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9320,Aalborg,810;851,true,DST POSTNR2 metadata 2026-12-05
+9362,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9370,Aalborg,810;851,true,DST POSTNR2 metadata 2026-12-05
+9380,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9381,Aalborg,849;851,true,DST POSTNR2 metadata 2026-12-05
+9382,Aalborg,810;849;851,true,DST POSTNR2 metadata 2026-12-05
+9400,Aalborg,851,false,DST POSTNR2 metadata 2026-12-05
+9430,Aalborg,849;851,true,DST POSTNR2 metadata 2026-12-05
+9440,Aalborg,810;849;851,true,DST POSTNR2 metadata 2026-12-05
+9530,Aalborg,840;851,true,DST POSTNR2 metadata 2026-12-05
