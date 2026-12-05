@@ -22,7 +22,10 @@ housing_download <- function(table, selection) {
   # The public form limits exported cell counts; request small sequential batches.
   codes <- selection$var1
   chunks <- split(codes, ceiling(seq_along(codes)/15L))
+  request_number <- 0L
   result <- lapply(chunks, function(chunk) {
+    request_number <<- request_number + 1L
+    if(request_number > 1L && .book_runtime$mode != "replay") Sys.sleep(1)
     query <- selection; query$var1 <- unname(chunk)
     research_rkr(table, query)
   })
@@ -30,14 +33,21 @@ housing_download <- function(table, selection) {
     metadata=result[[1]]$metadata)
 }
 
+housing_sales_table <- function(sales) {
+  if(inherits(sales,"research_unavailable")) return(data.frame(
+    postcode=character(),property=character(),date=as.Date(character()),sales=numeric()))
+  housing_px(sales$data,"bevægelsestype","sales")
+}
+
 housing_data <- function() {
   membership <- read.csv("scripts/config/housing_postcodes.csv", colClasses = "character")
   selection <- list(var1 = unique(membership$postcode), var2 = c("1", "2"), var3 = "REAL")
   prices <- housing_download("BM011", selection)
   selection$var3 <- "SALG"
-  sales <- housing_download("BM021", selection)
+  sales <- research_optional("Finans Danmark postcode sales diagnostics",function() housing_download("BM021", selection))
   p <- housing_px(prices$data, "priser.på.realiserede.handler", "nominal")
-  n <- housing_px(sales$data, "bevægelsestype", "sales")
+  sales_available <- !inherits(sales,"research_unavailable")
+  n <- housing_sales_table(sales)
   p$nominal[!is.finite(p$nominal) | p$nominal <= 0] <- NA_real_
   p <- merge(p, n[c("postcode", "property", "date", "sales")],
     by = c("postcode", "property", "date"), all.x = TRUE)
@@ -54,7 +64,9 @@ housing_data <- function() {
   p$real <- p$nominal / p$cpi * base
   p <- merge(p, membership, by = "postcode", all.x = TRUE)
   list(observations = p, membership = membership, base_date = base_date,
-    prices_metadata = prices$metadata, sales_metadata = sales$metadata)
+    prices_metadata = prices$metadata, sales_metadata = if(sales_available) sales$metadata else list(),
+    sales_status = if(sales_available) "Transaction counts downloaded successfully." else
+      "Transaction counts unavailable from Finans Danmark for this edition. Counts remain missing; price regressions use published prices and do not depend on counts.")
 }
 
 housing_fit <- function(x, basis = "nominal", start = min(x$date), end = max(x$date),
