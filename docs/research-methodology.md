@@ -123,3 +123,21 @@ Tests and render evidence are recorded separately in the acceptance report.
 The original Rmds remain a historical comparison baseline. Several old in-sample
 timing/all-pairs experiments are intentionally removed from the default edition;
 their unchanged methods are not evidence for the new forecasts.
+
+## Postcode residential price trends
+
+The Danish housing notebook downloads BM011 realized prices and BM021 sales counts using the public site's anonymous PX forms. Each selected postcode is retained as a distinct series; central-city postcode ranges are not split. `scripts/config/housing_postcodes.csv` records the intersection of BM011 areas with DST POSTNR2 municipality/postcode metadata (5 December 2026). Copenhagen comprises Landsdel København by and Københavns omegn; North Zealand comprises its statistical district; Aarhus, Aalborg and Odense use municipality membership. A postcode intersecting an area is included in full and flagged when it also extends outside that area. This is a current geographic classification, not a historical boundary reconstruction.
+
+For each property type, regress log DKK/m² on elapsed calendar years. Annualized trend is `100 * (exp(slope) - 1)`. Confidence intervals use a Bartlett Newey–West covariance, bandwidth `floor(4*(n/100)^(2/9))`, actual quarter distances across gaps, finite-sample factor n/(n−2), and normal critical values. Fits require 20 valid quarters over five years. Since-2014 and ten-year comparison windows share their calendar boundaries and require 80% coverage; full-history fits use each series’ available observations; actual observed endpoints and endpoint CAGR are reported separately. Missing, suppressed and nonpositive prices never enter a logarithmic fit. No temporal interpolation, regional averaging or extrapolation is applied.
+
+Real prices divide by complete-quarter mean PRIS01 CPI and multiply by CPI in the latest jointly available price quarter. All types remain separate. Historical methodology differences before 2004, the provisional-price calculation change in 2014, sales-composition changes and revisions prevent interpreting these descriptive trends as constant-quality appreciation or causal estimates. Counts begin in 2004 and are displayed as diagnostics rather than used as regression weights.
+
+PRIS01 currently begins in December 2000, so complete-quarter real-price analysis begins in 2001. Earlier nominal prices remain available; no quarterly CPI history is fabricated from annual data. Full-history regressions therefore have series-specific observed endpoints; use the shared-window comparisons for rankings.
+
+To refresh geographic membership deliberately, run `python3 -B scripts/update_housing_postcodes.py` from the repository root and review the CSV diff before committing. Daily builds use the reviewed CSV rather than silently changing the selected areas. The public export is split into sequential batches of at most 15 postcodes to stay below the form’s cell limit.
+
+### Exponential versus linear fits and the exclusion comparison
+
+Each postcode/property/basis has separate full-history fits with all observations and with quarters 2020 Q2–2023 Q1 excluded. Those are every quarterly observation overlapping the inclusive May 2020–January 2023 interval. Omitted quarters remain on the elapsed-calendar-time axis and their published prices remain visible in the chart’s shaded region. Coverage denominators exclude deliberately omitted quarters; missing prices in other quarters still reduce coverage.
+
+Exponential regression is OLS on log price; annual growth is `100*expm1(slope)`. Linear regression is OLS on DKK/m²; report its slope in DKK/m²/year and `100*slope/intercept`, where the intercept is the fitted price at the first retained observation. This percentage is not constant compound growth. Its confidence interval uses the delta method with the same full HAC covariance matrix. If that fitted starting price is nonpositive, the percentage and its limits are undefined, while the DKK slope remains available. The primary R² for both models is `1 - SSE/SST` on retained original prices; exponential log-scale R² is a separately labelled additional statistic. Endpoint CAGR remains a separate descriptive statistic.
