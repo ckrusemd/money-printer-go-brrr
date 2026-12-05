@@ -15,6 +15,7 @@ book:
     - Chapters/02_Housing/5_Housing_US.ipynb
     - Chapters/02_Housing/Housing_DK.ipynb
     - Chapters/03_InterestRates/InterestRates.ipynb
+    - Chapters/02_Housing/Finans_Danmark.ipynb
     - Chapters/04_Markets/Markets.ipynb
     - Chapters/04_Markets/Market_Gallery.ipynb
     - Chapters/04_Markets/Bond_Gallery.ipynb
@@ -33,6 +34,7 @@ notebook-publication:
     Chapters/02_Housing/5_Housing_US.ipynb: united-states-housing-market
     Chapters/02_Housing/Housing_DK.ipynb: danish-housing-market
     Chapters/03_InterestRates/InterestRates.ipynb: interest-rates-and-yield-curves
+    Chapters/02_Housing/Finans_Danmark.ipynb: finans-danmark
     Chapters/04_Markets/Markets.ipynb: equity-markets-and-the-sp-500
     Chapters/04_Markets/Market_Gallery.ipynb: market-chart-gallery
     Chapters/04_Markets/Bond_Gallery.ipynb: bond-etf-chart-gallery
