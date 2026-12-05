@@ -42,3 +42,19 @@ if(requireNamespace("sandwich",quietly=TRUE)) {
 }
 x$nominal[40]<-0
 stopifnot(is.na(housing_fit(x)$fitted$observed[40]))
+# Exclusion preserves actual calendar elapsed time, not compressed row numbers.
+z<-data.frame(date=d,nominal=10000*exp(.03*as.numeric(d-min(d))/365.25))
+a<-housing_fit(z,exclude=TRUE)
+stopifnot(a$summary$excluded_quarters==12L,a$summary$n==88L,
+ abs(a$summary$annual_growth-100*expm1(.03))<1e-8)
+z$nominal<-10000+500*as.numeric(d-min(d))/365.25
+for(exclude in c(FALSE,TRUE)) {
+ a<-housing_fit(z,model="Linear",exclude=exclude)
+ stopifnot(abs(a$summary$annual_dkk_change-500)<1e-8,
+  abs(a$summary$annual_growth-5)<1e-8,abs(a$summary$r_squared-1)<1e-8)
+}
+# Distorting the excluded quarters must change neither coefficient nor growth.
+mask<-z$date>=as.Date("2020-06-30") & z$date<=as.Date("2023-03-31")
+z$nominal[mask]<-z$nominal[mask]*4
+stopifnot(abs(housing_fit(z,model="Linear",exclude=TRUE)$summary$annual_growth-5)<1e-8,
+ abs(housing_fit(z,model="Linear")$summary$annual_growth-5)>.1)

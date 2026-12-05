@@ -57,55 +57,76 @@ housing_data <- function() {
     prices_metadata = prices$metadata, sales_metadata = sales$metadata)
 }
 
-housing_fit <- function(x, basis = "nominal", start = min(x$date), end = max(x$date), ranked = FALSE) {
+housing_fit <- function(x, basis = "nominal", start = min(x$date), end = max(x$date),
+                        ranked = FALSE, model = "Exponential", exclude = FALSE) {
+  stopifnot(model %in% c("Exponential","Linear"))
   x <- x[x$date >= start & x$date <= end, ]; x <- x[order(x$date), ]
-  total <- round(as.numeric(end - start) / 365.25 * 4) + 1L
-  good <- is.finite(x[[basis]]) & x[[basis]] > 0
+  omitted <- if(exclude) x$date >= as.Date("2020-06-30") & x$date <= as.Date("2023-03-31") else rep(FALSE,nrow(x))
+  good_price <- is.finite(x[[basis]]) & x[[basis]] > 0
+  good <- good_price & !omitted
   d <- x[good, ]; n <- nrow(d)
+  total <- round(as.numeric(end - start) / 365.25 * 4) + 1L
+  if(exclude) total <- total - sum(omitted)
   span <- if (n > 1) as.numeric(max(d$date) - min(d$date)) / 365.25 else 0
   result <- data.frame(first = if(n) as.character(min(d$date)) else NA_character_,
-    last = if(n) as.character(max(d$date)) else NA_character_, n = n, coverage = n / total,
-    latest = if(n) tail(d[[basis]], 1) else NA_real_, annual_growth = NA_real_,
-    lower = NA_real_, upper = NA_real_, r_squared = NA_real_, endpoint_cagr = NA_real_,
+    last = if(n) as.character(max(d$date)) else NA_character_, n = n, excluded_quarters=sum(omitted),
+    coverage = n / max(1,total), latest = if(any(good_price)) tail(x[[basis]][good_price],1) else NA_real_,
+    annual_growth = NA_real_, annual_dkk_change=NA_real_, percentage_reference=NA_real_,
+    lower = NA_real_, upper = NA_real_, r_squared = NA_real_, log_r_squared=NA_real_, endpoint_cagr = NA_real_,
     status = "Insufficient history")
-  grid <- x[c("date")]; grid$observed <- x[[basis]]; grid$observed[!good] <- NA_real_; grid$fitted <- NA_real_
+  grid <- x[c("date")]; grid$observed <- x[[basis]]; grid$observed[!good_price] <- NA_real_; grid$fitted <- NA_real_
   if(n < 20 || span < 5 || (ranked && result$coverage < .8)) return(list(summary=result, fitted=grid))
   d$years <- as.numeric(d$date - min(d$date)) / 365.25
-  d$log_price <- log(d[[basis]])
-  fit <- stats::lm(log_price ~ years, data=d)
-  # Bartlett HAC using actual quarter distances: missing quarters stay gaps.
+  d$response <- if(model=="Exponential") log(d[[basis]]) else d[[basis]]
+  fit <- stats::lm(response ~ years, data=d)
+  # Bartlett HAC uses actual quarter distances, retaining excluded calendar gaps.
   X <- model.matrix(fit); U <- X * as.numeric(residuals(fit)); meat <- crossprod(U)
   q <- as.integer(format(d$date,"%Y"))*4L + (as.integer(format(d$date,"%m"))-1L)%/%3L
   lag <- floor(4 * (n / 100)^(2/9))
   if(lag > 0) for(k in seq_len(lag)) {
     j <- match(q-k, q); i <- which(!is.na(j))
-    if(length(i)) {a <- crossprod(U[i,,drop=FALSE],U[j[i],,drop=FALSE]); meat <- meat + (1-k/(lag+1))*(a+t(a))}
+    if(length(i)) {v <- crossprod(U[i,,drop=FALSE],U[j[i],,drop=FALSE]); meat <- meat + (1-k/(lag+1))*(v+t(v))}
   }
-  bread <- solve(crossprod(X)); se <- sqrt(max(0,(bread %*% meat %*% bread)[2,2]*n/(n-2)))
-  b <- coef(fit)[2]; critical <- qnorm(.975)
-  result$annual_growth <- 100*expm1(b)
-  result$lower <- 100*expm1(b-critical*se); result$upper <- 100*expm1(b+critical*se)
-  result$r_squared <- summary(fit)$r.squared
+  bread <- solve(crossprod(X)); covariance <- bread %*% meat %*% bread * n/(n-2)
+  a <- unname(coef(fit)[1]); b <- unname(coef(fit)[2]); critical <- qnorm(.975)
+  prediction <- predict(fit,newdata=data.frame(years=as.numeric(grid$date-min(d$date))/365.25))
+  if(model=="Exponential") {
+    se <- sqrt(max(0,covariance[2,2]))
+    result$annual_growth <- 100*expm1(b)
+    result$lower <- 100*expm1(b-critical*se); result$upper <- 100*expm1(b+critical*se)
+    result$log_r_squared <- summary(fit)$r.squared
+    grid$fitted <- exp(prediction)
+  } else {
+    result$annual_dkk_change <- b; result$percentage_reference <- a
+    if(a > 0) {
+      result$annual_growth <- 100*b/a
+      gradient <- c(-100*b/a^2,100/a)
+      se <- sqrt(max(0,drop(t(gradient)%*%covariance%*%gradient)))
+      result$lower <- result$annual_growth-critical*se; result$upper <- result$annual_growth+critical*se
+    }
+    grid$fitted <- as.numeric(prediction)
+  }
+  fitted_observed <- grid$fitted[good]
+  sst <- sum((d[[basis]]-mean(d[[basis]]))^2)
+  result$r_squared <- if(sst>0) 1-sum((d[[basis]]-fitted_observed)^2)/sst else NA_real_
   result$endpoint_cagr <- 100*expm1(log(tail(d[[basis]],1)/d[[basis]][1])/span)
   result$status <- "Estimated"
-  # Full calendar grid preserves observed gaps; fitted values are labelled separately.
-  grid <- x[c("date")]; grid$observed <- x[[basis]]; grid$observed[!good] <- NA_real_
-  grid$fitted <- exp(predict(fit,newdata=data.frame(years=as.numeric(grid$date-min(d$date))/365.25)))
   list(summary=result, fitted=grid)
 }
 
 housing_analysis <- function(data) {
   x <- data$observations
   end <- max(x$date); full <- min(x$date)
-  windows <- list("Full history"=full,"Since 2014"=as.Date("2014-03-31"),
+  windows <- list("Full history"=full,"Full history excluding May 2020–Jan 2023"=full,"Since 2014"=as.Date("2014-03-31"),
     "Last 10 years"=as.Date(paste0(as.integer(format(end,"%Y"))-10,format(end,"-%m-%d"))))
   summaries <- list(); traces <- list(); k <- 0L
   groups <- split(x, interaction(x$region,x$postcode,x$property,drop=TRUE))
-  for(g in groups) for(basis in c("nominal","real")) for(window in names(windows)) {
+  for(g in groups) for(basis in c("nominal","real")) for(window in names(windows)) for(model in c("Exponential","Linear")) {
     k <- k+1L
-    fit <- housing_fit(g,basis,windows[[window]],end,ranked=window!="Full history")
+    fit <- housing_fit(g,basis,windows[[window]],end,ranked=window %in% c("Since 2014","Last 10 years"),
+      model=model,exclude=startsWith(window,"Full history excluding"))
     identity <- data.frame(region=g$region[1],postcode=g$postcode[1],label=g$postcode_label[1],
-      property=g$property[1],basis=basis,window=window,cross_boundary=g$cross_boundary[1])
+      property=g$property[1],basis=basis,window=window,model=model,cross_boundary=g$cross_boundary[1])
     summaries[[k]] <- cbind(identity,fit$summary)
     if(!is.null(fit$fitted))traces[[k]] <- cbind(identity,fit$fitted)
   }
@@ -115,8 +136,8 @@ housing_analysis <- function(data) {
 housing_explorer <- function(analysis) {
   # htmlwidgets renders locally in VS Code and embeds into the static Quarto book.
   s <- analysis$summary; t <- analysis$traces
-  groups <- split(t, interaction(t$region,t$postcode,t$property,t$basis,t$window,drop=TRUE))
-  payload <- lapply(groups, function(g) c(as.list(g[1,c("region","postcode","label","property","basis","window")]),
+  groups <- split(t, interaction(t$region,t$postcode,t$property,t$basis,t$window,t$model,drop=TRUE))
+  payload <- lapply(groups, function(g) c(as.list(g[1,c("region","postcode","label","property","basis","window","model")]),
     list(date=as.character(g$date),observed=g$observed,fitted=g$fitted)))
   payload <- unname(payload)
   widget <- plotly::plot_ly(x=as.Date(character()),y=numeric(),type="scatter",mode="lines")
@@ -125,21 +146,24 @@ housing_explorer <- function(analysis) {
     bar.style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0"; root.insertBefore(bar,el);
     var controls={}, rows=JSON.parse(data.summary), traces=JSON.parse(data.traces);
     function select(key,label,values) {var l=document.createElement("label");l.textContent=label+" ";
-      var s=document.createElement("select");s.setAttribute("aria-label",label);
+      l.style="display:flex;flex-wrap:wrap;gap:4px;max-width:100%";
+      var s=document.createElement("select");s.style.maxWidth="100%";s.setAttribute("aria-label",label);
       values.forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});l.appendChild(s);
       bar.appendChild(l);controls[key]=s;s.onchange=draw;return s;}
     select("region","Area",Array.from(new Set(rows.map(r=>r.region))));
     select("postcode","Postcode",[]);select("property","Property",Array.from(new Set(rows.map(r=>r.property))));
-    select("basis","Prices",["nominal","real"]);select("window","Period",["Full history","Since 2014","Last 10 years"]);
+    select("basis","Prices",["nominal","real"]);select("window","Period",["Full history","Full history excluding May 2020–Jan 2023","Since 2014","Last 10 years"]);
+    select("model","Model",["Exponential","Linear"]);
     function draw(){var region=controls.region.value, ps=controls.postcode, old=ps.value;
       var codes=Array.from(new Set(rows.filter(r=>r.region===region).map(r=>r.label)));
       if(Array.from(ps.options).map(o=>o.value).join()!==codes.join()) {ps.innerHTML="";codes.forEach(v=>ps.add(new Option(v,v)));if(codes.includes(old))ps.value=old;
         controls.property.value=region==="Copenhagen"?"Ejerlejlighed":"Parcel-/rækkehus";}
-      var match=r=>r.region===region&&r.label===ps.value&&r.property===controls.property.value&&r.basis===controls.basis.value&&r.window===controls.window.value;
+      var match=r=>r.region===region&&r.label===ps.value&&r.property===controls.property.value&&r.basis===controls.basis.value&&r.window===controls.window.value&&r.model===controls.model.value;
       var ss=rows.find(match), tt=traces.find(match)||{date:[],observed:[],fitted:[]};
-      Plotly.react(el,[{x:tt.date,y:tt.observed,name:"Observed",mode:"lines",connectgaps:false},
-        {x:tt.date,y:tt.fitted,name:"Fitted log-linear trend",mode:"lines",line:{dash:"dash"}}],
-        {title:{text:ss&&ss.status==="Estimated"?ps.value+" · "+ss.annual_growth.toFixed(2)+"% per year":"Insufficient history for this selection"},
+      Plotly.react(el,[{x:tt.date,y:tt.observed,name:"Observed prices",mode:"lines",connectgaps:false},
+        {x:tt.date,y:tt.fitted,name:"Fitted "+controls.model.value.toLowerCase()+" trend",mode:"lines",line:{dash:"dash"}}],
+        {title:{text:ss&&ss.status==="Estimated"?ps.value+" · "+(ss.annual_growth==null?"percentage undefined":ss.annual_growth.toFixed(2)+"% per year"):"Insufficient history for this selection"},
+        shapes:controls.window.value.startsWith("Full history excluding")?[{type:"rect",xref:"x",yref:"paper",x0:"2020-04-01",x1:"2023-04-01",y0:0,y1:1,fillcolor:"#dba55a",opacity:.15,line:{width:0},layer:"below"}]:[],
         paper_bgcolor:"#121a2e",plot_bgcolor:"#17223a",font:{color:"#d9e2f1"},margin:{t:90},
         xaxis:{type:"date"},yaxis:{title:controls.basis.value==="real"?"DKK/m² · constant purchasing power":"DKK/m²"},legend:{orientation:"h",y:-.25}}, {responsive:true});}
     draw();
