@@ -1,3 +1,4 @@
+source("scripts/book_runtime.R")
 source("scripts/analysis/postcode_housing.R")
 d <- seq(as.Date("2000-01-01"),by="quarter",length.out=100)
 d <- research_period_end(d,"quarterly")
@@ -24,6 +25,7 @@ fake[["priser på realiserede handler"]]<-"Realiseret handelspris";fake$values<-
 z<-housing_px(fake,"priser på realiserede handler","nominal")
 stopifnot(z$postcode[1]=="1000",z$date[1]==as.Date("2020-03-31"),is.na(z$nominal[2]))
 original_rkr <- research_rkr; sizes <- integer()
+.book_runtime <- new.env(); .book_runtime$mode <- "replay"
 research_rkr <- function(table,selection) {
  sizes <<- c(sizes,length(selection$var1))
  list(data=data.frame(code=selection$var1),metadata=list(source=table))
@@ -58,3 +60,9 @@ mask<-z$date>=as.Date("2020-06-30") & z$date<=as.Date("2023-03-31")
 z$nominal[mask]<-z$nominal[mask]*4
 stopifnot(abs(housing_fit(z,model="Linear",exclude=TRUE)$summary$annual_growth-5)<1e-8,
  abs(housing_fit(z,model="Linear")$summary$annual_growth-5)>.1)
+# An unavailable diagnostic cannot drop valid prices or invent zero counts.
+unavailable<-research_optional("simulated counts outage",function()stop("offline"))
+counts<-housing_sales_table(unavailable)
+prices<-data.frame(postcode="2100",property="Ejerlejlighed",date=as.Date("2026-06-30"),nominal=70000)
+joined<-merge(prices,counts,by=c("postcode","property","date"),all.x=TRUE)
+stopifnot(nrow(joined)==1L,joined$nominal==70000,is.na(joined$sales))
