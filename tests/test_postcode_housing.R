@@ -66,3 +66,17 @@ counts<-housing_sales_table(unavailable)
 prices<-data.frame(postcode="2100",property="Ejerlejlighed",date=as.Date("2026-06-30"),nominal=70000)
 joined<-merge(prices,counts,by=c("postcode","property","date"),all.x=TRUE)
 stopifnot(nrow(joined)==1L,joined$nominal==70000,is.na(joined$sales))
+
+# One unavailable export must leave every successful postcode batch intact.
+research_rkr <- function(table, selection) {
+  if ("16" %in% selection$var1) stop("Simulated BM011 timeout")
+  list(data = data.frame(code = selection$var1), metadata = list(source = table))
+}
+selection <- list(var1 = as.character(1:32), var2 = "1", var3 = "REAL")
+partial <- suppressMessages(housing_download("BM011", selection))
+stopifnot(identical(partial$data$code, as.character(c(1:15, 31:32))),
+          identical(partial$missing_postcodes, as.character(16:30)))
+research_rkr <- function(table, selection) stop("Simulated BM011 outage")
+absent <- suppressMessages(housing_data())
+stopifnot(inherits(absent, "research_unavailable"), is.null(housing_analysis(absent)))
+research_rkr <- original_rkr
